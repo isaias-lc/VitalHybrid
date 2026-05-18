@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- ═══════════════════════════════════════
+             Conexión a SQLite
+             La ruta ${user.home} coloca la BD en el
+             directorio personal del usuario, evitando
+             problemas de permisos en cualquier SO.
+        ════════════════════════════════════════ -->
+        <property name="hibernate.connection.driver_class">
+            org.sqlite.JDBC
+        </property>
+        <property name="hibernate.connection.url">
+            jdbc:sqlite:${user.home}/vitalhybrid/vitalhybrid.db
+        </property>
+
+        <!-- Sin usuario/contraseña en SQLite (fichero local) -->
+        <property name="hibernate.connection.username"></property>
+        <property name="hibernate.connection.password"></property>
+
+        <!-- ═══════════════════════════════════════
+             Dialecto SQLite para Hibernate 6
+             Proporcionado por hypersistence-utils
+        ════════════════════════════════════════ -->
+        <property name="hibernate.dialect">
+            org.hibernate.community.dialect.SQLiteDialect
+        </property>
+
+        <!-- ═══════════════════════════════════════
+             Gestión del esquema
+             update → crea tablas si no existen y aplica
+             cambios no destructivos en cada arranque.
+             En producción se cambiaría a validate.
+        ════════════════════════════════════════ -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- ═══════════════════════════════════════
+             Pool de conexiones básico (C3P0 no es
+             necesario para app monousuario de escritorio)
+        ════════════════════════════════════════ -->
+        <property name="hibernate.connection.pool_size">1</property>
+
+        <!-- ═══════════════════════════════════════
+             Logging SQL — activar durante desarrollo,
+             desactivar en producción
+        ════════════════════════════════════════ -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+        <property name="hibernate.use_sql_comments">true</property>
+
+        <!-- ═══════════════════════════════════════
+             Registro de entidades JPA
+             Cada entidad debe declararse aquí.
+        ════════════════════════════════════════ -->
+        <mapping class="com.vitalhybrid.domain.model.User"/>
+        <mapping class="com.vitalhybrid.domain.model.Exercise"/>
+        <mapping class="com.vitalhybrid.domain.model.Routine"/>
+        <mapping class="com.vitalhybrid.domain.model.RoutineExercise"/>
+        <mapping class="com.vitalhybrid.domain.model.WorkoutSession"/>
+        <mapping class="com.vitalhybrid.domain.model.StrengthEntry"/>
+        <mapping class="com.vitalhybrid.domain.model.StrengthSet"/>
+        <mapping class="com.vitalhybrid.domain.model.RunningSession"/>
+        <mapping class="com.vitalhybrid.domain.model.BodyMetric"/>
+
+    </session-factory>
+</hibernate-configuration>
