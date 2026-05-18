@@ -1,4 +1,4 @@
-package com.vitalhybrid.repository.imple;
+package com.vitalhybrid.repository.impl;
 
 import com.vitalhybrid.config.HibernateUtil;
 import com.vitalhybrid.domain.model.Routine;
