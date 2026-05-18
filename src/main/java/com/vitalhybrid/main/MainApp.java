@@ -1,5 +1,6 @@
 package com.vitalhybrid.main;
 
+import com.vitalhybrid.config.DataSeeder;
 import com.vitalhybrid.config.HibernateUtil;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -13,8 +14,7 @@ import org.slf4j.LoggerFactory;
  * 1. Inicializar el SessionFactory de Hibernate al arrancar.
  * 2. Lanzar la ventana principal de JavaFX.
  * 3. Cerrar el SessionFactory al salir (Application.stop()).
- **/
-
+ */
 public class MainApp extends Application {
 
     private static final Logger log = LoggerFactory.getLogger(MainApp.class);
@@ -22,10 +22,12 @@ public class MainApp extends Application {
     @Override
     public void init() throws Exception {
         // init() se ejecuta antes de start() y fuera del hilo JavaFX.
-        // Es el lugar correcto para inicializar Hibernate.
         log.info("Inicializando VitalHybrid...");
         HibernateUtil.getSessionFactory(); // dispara la inicialización
         log.info("Hibernate inicializado correctamente.");
+
+        // Poblar el catálogo base de ejercicios si la BD está vacía.
+        new DataSeeder().seedIfEmpty();
     }
 
     @Override
