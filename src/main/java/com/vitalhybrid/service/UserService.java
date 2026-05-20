@@ -10,7 +10,7 @@ import java.util.Optional;
  * La UI nunca accede al UserRepository directamente: siempre pasa
  * por aquí, donde se aplican validaciones y reglas de negocio.
  *
- * Define el contrato; UserServiceImpl lo implementa.
+ * Definimos el contrato y UserServiceImpl lo implementa.
  */
 public interface UserService {
 

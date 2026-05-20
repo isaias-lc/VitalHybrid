@@ -5,8 +5,7 @@ import java.time.LocalDate;
 /**
  * RunningSummaryDTO — resumen de una sesión de running.
  *
- * Transporta los datos de cardio ya calculados (ritmo formateado,
- * velocidad)
+ * Transporta los datos de cardio ya calculados
  */
 public record RunningSummaryDTO(
         Long sessionId,

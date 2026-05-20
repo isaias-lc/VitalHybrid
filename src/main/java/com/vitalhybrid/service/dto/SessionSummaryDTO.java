@@ -5,8 +5,7 @@ import java.time.LocalDate;
 
 /**
  * SessionSummaryDTO — resumen de una sesión para la lista de historial.
- * Se usa record porque un DTO es exactamente eso:
- * un conjunto inmutable de valores. El record genera
+ * Se usa record porque un DTO es: un conjunto inmutable de valores. El record genera
  * constructor, getters, equals, hashCode y toString solo.
  */
 public record SessionSummaryDTO(
@@ -18,7 +17,7 @@ public record SessionSummaryDTO(
         Integer durationMinutes,
         boolean hasRunning
 ) {
-    /** Texto listo para mostrar en la UI (ej.: "12 ejercicios · 8.450 kg"). */
+    /** Texto listo para mostrar en la UI  */
     public String displayLabel() {
         if (type == WorkoutType.RUNNING) {
             return "Sesión de running";

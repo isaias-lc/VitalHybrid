@@ -16,9 +16,6 @@ import java.util.List;
  * - Si tiene datos de cardio → RunningSession (0..1)
  * - Si tiene ejercicios de fuerza → StrengthEntry (0..N)
  * - Puede tener ambos si el tipo es MIXED
- *
- * La Routine es opcional: la sesión puede ser libre (sin rutina base)
- * o puede estar basada en una rutina predefinida.
  */
 @Entity
 @Table(name = "workout_sessions")
