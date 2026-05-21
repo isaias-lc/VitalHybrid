@@ -3,6 +3,8 @@ package com.vitalhybrid.main;
 import com.vitalhybrid.config.DataSeeder;
 import com.vitalhybrid.config.HibernateUtil;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +43,10 @@ public class MainApp extends Application {
         // TODO: Cargar dashboard.fxml cuando esté disponible
         // FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));
         // primaryStage.setScene(new Scene(loader.load()));
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/main-view.fxml"));
+        Scene scene = new Scene(loader.load());
+        primaryStage.setScene(scene);
 
         primaryStage.show();
         log.info("VitalHybrid iniciado.");
