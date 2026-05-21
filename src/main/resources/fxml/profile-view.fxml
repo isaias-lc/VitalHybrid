@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    profile-view.fxml — Pantalla de perfil del usuario.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.vitalhybrid.controller.ProfileController"
+            fitToWidth="true"
+            styleClass="content-area"
+            hbarPolicy="NEVER">
+
+    <HBox spacing="24" alignment="TOP_LEFT">
+        <padding>
+            <Insets top="8" right="8" bottom="8" left="8"/>
+        </padding>
+
+        <!-- ═══════════════════════════════════════════
+             COLUMNA IZQUIERDA — Formulario
+        ════════════════════════════════════════════ -->
+        <VBox styleClass="card" spacing="18" HBox.hgrow="ALWAYS">
+
+            <Label fx:id="lblTitle" text="Crear perfil" styleClass="section-title"/>
+
+            <!-- Nombre -->
+            <VBox spacing="4">
+                <Label text="NOMBRE" styleClass="field-label"/>
+                <TextField fx:id="txtName"
+                           promptText="Tu nombre"
+                           styleClass="text-field"/>
+            </VBox>
+
+            <!-- Email -->
+            <VBox spacing="4">
+                <Label text="EMAIL (opcional)" styleClass="field-label"/>
+                <TextField fx:id="txtEmail"
+                           promptText="ejemplo@correo.com"
+                           styleClass="text-field"/>
+            </VBox>
+
+            <!-- Fecha de nacimiento -->
+            <VBox spacing="4">
+                <Label text="FECHA DE NACIMIENTO" styleClass="field-label"/>
+                <DatePicker fx:id="dpBirthDate"
+                            styleClass="text-field"
+                            maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- Peso y altura en la misma fila -->
+            <HBox spacing="16">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="PESO (kg)" styleClass="field-label"/>
+                    <TextField fx:id="txtWeight"
+                               promptText="75.0"
+                               styleClass="text-field"/>
+                </VBox>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="ALTURA (cm)" styleClass="field-label"/>
+                    <TextField fx:id="txtHeight"
+                               promptText="178"
+                               styleClass="text-field"/>
+                </VBox>
+            </HBox>
+
+            <!-- Género -->
+            <VBox spacing="4">
+                <Label text="GÉNERO" styleClass="field-label"/>
+                <ComboBox fx:id="cbGender"
+                          styleClass="text-field"
+                          maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- Experiencia -->
+            <VBox spacing="4">
+                <Label text="NIVEL DE EXPERIENCIA" styleClass="field-label"/>
+                <ComboBox fx:id="cbExperience"
+                          styleClass="text-field"
+                          maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- Objetivo -->
+            <VBox spacing="4">
+                <Label text="OBJETIVO PRINCIPAL" styleClass="field-label"/>
+                <ComboBox fx:id="cbGoal"
+                          styleClass="text-field"
+                          maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- Frecuencia semanal -->
+            <VBox spacing="4">
+                <Label text="DÍAS DE ENTRENAMIENTO POR SEMANA" styleClass="field-label"/>
+                <Spinner fx:id="spnFrequency"
+                         styleClass="text-field"
+                         maxWidth="Infinity"
+                         editable="true"/>
+            </VBox>
+
+            <!-- Mensaje de feedback (errores o confirmaciones) -->
+            <Label fx:id="lblFeedback" text="" styleClass="feedback-label" wrapText="true"/>
+
+            <!-- Botones -->
+            <HBox spacing="12">
+                <Button fx:id="btnSave"
+                        text="Crear perfil"
+                        onAction="#handleSave"
+                        styleClass="primary-button"/>
+
+                <Button fx:id="btnReset"
+                        text="Restablecer"
+                        onAction="#handleReset"
+                        styleClass="secondary-button"/>
+            </HBox>
+
+        </VBox>
+
+        <!-- ═══════════════════════════════════════════
+             COLUMNA DERECHA — Métricas calculadas
+        ════════════════════════════════════════════ -->
+        <VBox styleClass="card" spacing="20" prefWidth="280" minWidth="240">
+
+            <Label text="Métricas" styleClass="section-title"/>
+
+            <!-- IMC -->
+            <VBox spacing="4">
+                <Label text="IMC ACTUAL" styleClass="metric-label"/>
+                <Label fx:id="lblBmi" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblBmiCategory" text="" styleClass="field-label"/>
+            </VBox>
+
+            <Separator/>
+
+            <!-- Frecuencia objetivo -->
+            <VBox spacing="4">
+                <Label text="FRECUENCIA OBJETIVO" styleClass="metric-label"/>
+                <Label fx:id="lblFrequencyTarget" text="—" styleClass="metric-value"/>
+                <Label text="días/semana" styleClass="field-label"/>
+            </VBox>
+
+            <Separator/>
+
+            <Label text="Las métricas se recalculan al guardar el perfil."
+                   styleClass="field-label" wrapText="true"/>
+
+        </VBox>
+
+    </HBox>
+
+</ScrollPane>

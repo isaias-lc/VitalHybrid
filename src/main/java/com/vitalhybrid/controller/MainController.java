@@ -3,11 +3,15 @@ package com.vitalhybrid.controller;
 import com.vitalhybrid.service.UserService;
 import com.vitalhybrid.service.impl.UserServiceImpl;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
 
 /**
  * MainController — controlador de la vista principal.
@@ -96,12 +100,27 @@ public class MainController {
     private void showProfile() {
         log.debug("Navegación → Perfil");
         setActiveButton(btnProfile);
-        showPlaceholder("Perfil");
+        loadScreen("/fxml/profile-view.fxml");
     }
 
     // ════════════════════════════════════════════════════════════
     // HELPERS PRIVADOS
     // ════════════════════════════════════════════════════════════
+
+    /**
+     * Carga un FXML en el área central del BorderPane.
+     */
+    private void loadScreen(String fxmlPath) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Node screen = loader.load();
+            contentArea.getChildren().setAll(screen);
+        } catch (IOException e) {
+            log.error("Error cargando pantalla {}: {}", fxmlPath, e.getMessage(), e);
+            lblWelcome.setText("Error cargando la pantalla.");
+            contentArea.getChildren().setAll(lblWelcome);
+        }
+    }
 
     /**
      * Quita la clase CSS "active" de todos los botones del sidebar
@@ -118,7 +137,7 @@ public class MainController {
             activeButton.getStyleClass().add("active");
         }
     }
-    
+
     private void showPlaceholder(String screenName) {
         lblWelcome.setText("Pantalla: " + screenName);
     }

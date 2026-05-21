@@ -161,3 +161,91 @@
     -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
+
+/* ── ComboBox ── */
+.combo-box, .date-picker {
+    -fx-background-color: #252934;
+    -fx-text-fill: #E6E8EB;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.combo-box .list-cell, .date-picker .text-field {
+    -fx-text-fill: #E6E8EB;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #252934;
+    -fx-border-color: #2A2F3A;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #252934;
+    -fx-text-fill: #E6E8EB;
+    -fx-padding: 8 12 8 12;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #2A2F3A;
+    -fx-text-fill: #00E676;
+}
+
+/* ── Spinner ── */
+.spinner {
+    -fx-background-color: #252934;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E6E8EB;
+}
+
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: #2A2F3A;
+}
+
+/* ── Feedback (mensajes al usuario) ── */
+.feedback-label {
+    -fx-font-size: 13px;
+    -fx-padding: 8 0 0 0;
+}
+
+.feedback-label.success {
+    -fx-text-fill: #00E676;
+}
+
+.feedback-label.error {
+    -fx-text-fill: #FF6D00;
+}
+
+/* ── Separator ── */
+.separator .line {
+    -fx-border-color: #2A2F3A;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ── ScrollPane transparente ── */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: #1A1D24;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #2A2F3A;
+    -fx-background-radius: 4;
+}
