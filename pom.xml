@@ -71,6 +71,13 @@
             <version>${hibernate.version}</version>
         </dependency>
 
+        <!-- Dialectos de comunidad de Hibernate: incluye SQLiteDialect -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+
         <!-- ── SQLite JDBC driver ── -->
         <dependency>
             <groupId>org.xerial</groupId>
