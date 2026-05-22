@@ -85,23 +85,41 @@ class WorkoutServiceImplTest {
     }
 
     @Test
-    @DisplayName("addStrengthExercise asigna orderIndex automáticamente")
+    @DisplayName("addStrengthExercise requiere orderIndex asignado")
     void addStrengthExercise_assignsOrder() {
         WorkoutSession session = new WorkoutSession(testUser, WorkoutType.STRENGTH);
         session.setStatus(SessionStatus.IN_PROGRESS);
 
-        when(sessionRepository.findByIdWithDetails(1L)).thenReturn(session);
+        when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
         when(sessionRepository.save(any(WorkoutSession.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
         Exercise ex = new Exercise("Sentadilla", MuscleGroup.LEGS, ExerciseType.COMPOUND);
         StrengthEntry entry = new StrengthEntry();
         entry.setExercise(ex);
+        entry.setOrderIndex(1);  // el cliente debe asignarlo
 
         workoutService.addStrengthExercise(1L, entry);
 
         assertEquals(1, entry.getOrderIndex());
-        assertEquals(1, session.getStrengthEntries().size());
+        assertEquals(session, entry.getWorkoutSession());
+    }
+
+    @Test
+    @DisplayName("addStrengthExercise sin orderIndex lanza excepción")
+    void addStrengthExercise_noOrderIndex_throws() {
+        WorkoutSession session = new WorkoutSession(testUser, WorkoutType.STRENGTH);
+        session.setStatus(SessionStatus.IN_PROGRESS);
+
+        when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
+
+        Exercise ex = new Exercise("Sentadilla", MuscleGroup.LEGS, ExerciseType.COMPOUND);
+        StrengthEntry entry = new StrengthEntry();
+        entry.setExercise(ex);
+        // sin setOrderIndex
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workoutService.addStrengthExercise(1L, entry));
     }
 
     @Test
@@ -110,11 +128,12 @@ class WorkoutServiceImplTest {
         WorkoutSession session = new WorkoutSession(testUser, WorkoutType.STRENGTH);
         session.setStatus(SessionStatus.COMPLETED);
 
-        when(sessionRepository.findByIdWithDetails(1L)).thenReturn(session);
+        when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
 
         Exercise ex = new Exercise("Press", MuscleGroup.CHEST, ExerciseType.COMPOUND);
         StrengthEntry entry = new StrengthEntry();
         entry.setExercise(ex);
+        entry.setOrderIndex(1);
 
         assertThrows(IllegalStateException.class,
                 () -> workoutService.addStrengthExercise(1L, entry));
@@ -127,7 +146,7 @@ class WorkoutServiceImplTest {
         session.setStatus(SessionStatus.IN_PROGRESS);
         session.setRunningSession(new RunningSession(5.0, 1500));
 
-        when(sessionRepository.findByIdWithDetails(1L)).thenReturn(session);
+        when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
 
         RunningSession otra = new RunningSession(10.0, 3000);
 

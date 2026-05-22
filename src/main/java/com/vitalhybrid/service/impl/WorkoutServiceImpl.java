@@ -67,14 +67,15 @@ public class WorkoutServiceImpl implements WorkoutService {
             throw new IllegalArgumentException(
                     "La entrada de ejercicio o su ejercicio son nulos.");
         }
+        if (entry.getOrderIndex() == null) {
+            throw new IllegalArgumentException(
+                    "La entrada debe traer su orderIndex asignado por el cliente.");
+        }
 
-        // El orderIndex se asigna según los ejercicios ya presentes.
-        int nextOrder = session.getStrengthEntries().size() + 1;
-        entry.setOrderIndex(nextOrder);
-        session.addStrengthEntry(entry);
+        entry.setWorkoutSession(session);
 
         log.info("Añadido ejercicio {} (orden {}) a sesión {}",
-                entry.getExercise().getName(), nextOrder, sessionId);
+                entry.getExercise().getName(), entry.getOrderIndex(), sessionId);
         return sessionRepository.save(session);
     }
 
@@ -144,7 +145,8 @@ public class WorkoutServiceImpl implements WorkoutService {
      * No se pueden añadir ejercicios a una sesión ya finalizada.
      */
     private WorkoutSession loadOpenSession(Long sessionId) {
-        WorkoutSession session = sessionRepository.findByIdWithDetails(sessionId);
+        //WorkoutSession session = sessionRepository.findByIdWithDetails(sessionId);
+          WorkoutSession session = sessionRepository.findById(sessionId).orElseThrow();
 
         if (session == null) {
             throw new IllegalStateException(
