@@ -306,3 +306,32 @@
     -fx-text-fill: #FF6D00;
     -fx-background-color: rgba(255, 109, 0, 0.15);
 }
+
+.text-area {
+    -fx-background-color: #252934;
+    -fx-text-fill: #E6E8EB;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.text-area .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.text-area .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.text-area .content {
+    -fx-background-color: #252934;
+}
+
+.text-area .text {
+    -fx-fill: #E6E8EB;
+}
+
+.text-area:focused .text {
+    -fx-fill: #E6E8EB;
+}
