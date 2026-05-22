@@ -93,7 +93,7 @@ public class MainController {
     private void showExercises() {
         log.debug("Navegación → Ejercicios");
         setActiveButton(btnExercises);
-        showPlaceholder("Ejercicios");
+        loadScreen("/fxml/exercises-view.fxml");
     }
 
     @FXML

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    exercises-view.fxml — Catálogo de ejercicios.
+
+    Layout: lista a la izquierda + formulario de creación a la derecha.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.vitalhybrid.controller.ExerciseCatalogController"
+      spacing="24"
+      styleClass="content-area">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ═══════════════════════════════════════════
+         COLUMNA IZQUIERDA — Lista con filtros
+    ════════════════════════════════════════════ -->
+    <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS" prefWidth="500">
+
+        <Label text="Catálogo de ejercicios" styleClass="section-title"/>
+
+        <!-- Barra de filtros -->
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Grupo:" styleClass="field-label"/>
+            <ComboBox fx:id="cbFilterGroup"
+                      styleClass="text-field"
+                      prefWidth="160"/>
+
+            <TextField fx:id="txtSearch"
+                       promptText="Buscar por nombre..."
+                       styleClass="text-field"
+                       HBox.hgrow="ALWAYS"/>
+
+            <Button text="Limpiar"
+                    onAction="#handleClearFilters"
+                    styleClass="secondary-button"/>
+        </HBox>
+
+        <Label fx:id="lblCount" text="" styleClass="field-label"/>
+
+        <!-- La lista propiamente dicha -->
+        <ListView fx:id="lstExercises"
+                  styleClass="exercise-list"
+                  VBox.vgrow="ALWAYS"/>
+
+    </VBox>
+
+    <!-- ═══════════════════════════════════════════
+         COLUMNA DERECHA — Formulario de creación
+    ════════════════════════════════════════════ -->
+    <VBox styleClass="card" spacing="16" prefWidth="340" minWidth="300">
+
+        <Label text="Nuevo ejercicio" styleClass="section-title"/>
+
+        <Label text="Crea ejercicios personalizados que se sumarán al catálogo."
+               styleClass="field-label" wrapText="true"/>
+
+        <!-- Nombre -->
+        <VBox spacing="4">
+            <Label text="NOMBRE" styleClass="field-label"/>
+            <TextField fx:id="txtName"
+                       promptText="Ej. Curl Zottman"
+                       styleClass="text-field"/>
+        </VBox>
+
+        <!-- Grupo muscular -->
+        <VBox spacing="4">
+            <Label text="GRUPO MUSCULAR" styleClass="field-label"/>
+            <ComboBox fx:id="cbGroup"
+                      styleClass="text-field"
+                      maxWidth="Infinity"/>
+        </VBox>
+
+        <!-- Tipo -->
+        <VBox spacing="4">
+            <Label text="TIPO DE EJERCICIO" styleClass="field-label"/>
+            <ComboBox fx:id="cbType"
+                      styleClass="text-field"
+                      maxWidth="Infinity"/>
+        </VBox>
+
+        <!-- Músculos secundarios -->
+        <VBox spacing="4">
+            <Label text="MÚSCULOS SECUNDARIOS (opcional)" styleClass="field-label"/>
+            <TextField fx:id="txtSecondary"
+                       promptText="Ej. BICEPS,FOREARMS"
+                       styleClass="text-field"/>
+        </VBox>
+
+        <!-- Descripción -->
+        <VBox spacing="4">
+            <Label text="DESCRIPCIÓN (opcional)" styleClass="field-label"/>
+            <TextArea fx:id="txtDescription"
+                      promptText="Descripción del ejercicio..."
+                      styleClass="text-field"
+                      prefRowCount="3"
+                      wrapText="true"/>
+        </VBox>
+
+        <!-- Feedback -->
+        <Label fx:id="lblFeedback" text="" styleClass="feedback-label" wrapText="true"/>
+
+        <!-- Botón -->
+        <Button text="Crear ejercicio"
+                onAction="#handleCreate"
+                styleClass="primary-button"
+                maxWidth="Infinity"/>
+
+    </VBox>
+
+</HBox>
+
