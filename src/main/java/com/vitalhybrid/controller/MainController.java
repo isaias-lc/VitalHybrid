@@ -72,7 +72,8 @@ public class MainController {
     private void showWorkout() {
         log.debug("Navegación → Entrenar");
         setActiveButton(btnWorkout);
-        showPlaceholder("Entrenar");
+        loadScreen("/fxml/workout-view.fxml");
+        //showPlaceholder("Entrenar");
     }
 
     @FXML
