@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    workout-view.fxml — Registro de sesión de entrenamiento.
+
+    Tiene dos modos según el estado:
+      - Sin sesión iniciada: muestra solo el panel de inicio
+      - Con sesión iniciada: oculta el panel de inicio y muestra
+        la cabecera de sesión activa + la lista de ejercicios
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.vitalhybrid.controller.WorkoutController"
+            fitToWidth="true"
+            styleClass="content-area"
+            hbarPolicy="NEVER">
+
+    <VBox spacing="20">
+        <padding>
+            <Insets top="8" right="8" bottom="8" left="8"/>
+        </padding>
+
+        <!-- ═══════════════════════════════════════════
+             PANEL DE INICIO
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="startPanel" styleClass="card" spacing="14">
+
+            <Label text="Iniciar entrenamiento" styleClass="section-title"/>
+
+            <Label text="Selecciona el tipo de sesión que vas a realizar:"
+                   styleClass="field-label" wrapText="true"/>
+
+            <HBox spacing="12">
+                <Button text="Fuerza"
+                        onAction="#handleStartStrength"
+                        styleClass="primary-button"
+                        prefWidth="140"/>
+                <Button text="Running"
+                        onAction="#handleStartRunning"
+                        styleClass="secondary-button"
+                        prefWidth="140"/>
+                <Button text="Mixta"
+                        onAction="#handleStartMixed"
+                        styleClass="secondary-button"
+                        prefWidth="140"/>
+            </HBox>
+
+        </VBox>
+
+        <!-- ═══════════════════════════════════════════
+             CABECERA DE SESIÓN ACTIVA
+        ════════════════════════════════════════════ -->
+        <HBox fx:id="sessionHeader"
+              styleClass="card"
+              spacing="20"
+              alignment="CENTER_LEFT"
+              visible="false"
+              managed="false">
+
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label text="Sesión en curso" styleClass="field-label"/>
+                <Label fx:id="lblSessionType" text="—" styleClass="section-title"/>
+                <Label fx:id="lblStartedAt" text="" styleClass="field-label"/>
+            </VBox>
+
+            <VBox spacing="2" alignment="CENTER">
+                <Label text="VOLUMEN" styleClass="metric-label"/>
+                <Label fx:id="lblTotalVolume" text="0 kg" styleClass="metric-value"/>
+            </VBox>
+
+            <Button text="Finalizar sesión"
+                    onAction="#handleFinish"
+                    styleClass="primary-button"/>
+        </HBox>
+
+        <!-- ═══════════════════════════════════════════
+             SECCIÓN DE EJERCICIOS
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="exercisesSection"
+              spacing="14"
+              visible="false"
+              managed="false">
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Ejercicios" styleClass="section-title"
+                       HBox.hgrow="ALWAYS"/>
+
+                <ComboBox fx:id="cbAddExercise"
+                          styleClass="text-field"
+                          prefWidth="260"
+                          promptText="Selecciona un ejercicio..."/>
+
+                <Button text="Añadir"
+                        onAction="#handleAddExercise"
+                        styleClass="primary-button"/>
+            </HBox>
+
+            <!-- Contenedor dinámico para las tarjetas de ejercicio -->
+            <VBox fx:id="entriesContainer" spacing="14"/>
+
+            <Label fx:id="lblFeedback" text="" styleClass="feedback-label" wrapText="true"/>
+
+            <Label fx:id="lblEmptyHint"
+                   text="Añade tu primer ejercicio para empezar a registrar series."
+                   styleClass="field-label" wrapText="true"/>
+        </VBox>
+
+    </VBox>
+
+</ScrollPane>

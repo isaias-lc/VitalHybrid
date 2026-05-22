@@ -335,3 +335,108 @@
 .text-area:focused .text {
     -fx-fill: #E6E8EB;
 }
+
+/* ── Tarjeta de ejercicio dentro de la sesión ── */
+.exercise-card {
+    -fx-background-color: #1A1D24;
+    -fx-background-radius: 8;
+    -fx-padding: 16;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.exercise-card-title {
+    -fx-text-fill: #E6E8EB;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.exercise-card-meta {
+    -fx-text-fill: #9AA0A6;
+    -fx-font-size: 11px;
+}
+
+/* ── Cabecera de tabla de series ── */
+.sets-header {
+    -fx-padding: 4 8 4 8;
+    -fx-border-color: transparent transparent #2A2F3A transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.sets-header-label {
+    -fx-text-fill: #9AA0A6;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+/* ── Fila de serie individual ── */
+.set-row {
+    -fx-padding: 4 8 4 8;
+}
+
+.set-row:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.03);
+    -fx-background-radius: 4;
+}
+
+.set-number {
+    -fx-text-fill: #9AA0A6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* Campos numéricos dentro de las filas (más compactos) */
+.set-input {
+    -fx-background-color: #252934;
+    -fx-text-fill: #E6E8EB;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 4 8 4 8;
+    -fx-pref-width: 70;
+    -fx-alignment: CENTER;
+}
+
+.set-input:focused {
+    -fx-border-color: #00E676;
+}
+
+/* CheckBox del tema oscuro */
+.check-box {
+    -fx-text-fill: #E6E8EB;
+}
+
+.check-box .box {
+    -fx-background-color: #252934;
+    -fx-border-color: #2A2F3A;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #00E676;
+}
+
+.check-box:selected .box {
+    -fx-border-color: #00E676;
+}
+
+/* ── Botón pequeño para eliminar/añadir ── */
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #9AA0A6;
+    -fx-font-size: 13px;
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.icon-button:hover {
+    -fx-background-color: #252934;
+    -fx-text-fill: #FF6D00;
+}
+
+.icon-button-add:hover {
+    -fx-text-fill: #00E676;
+}
