@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    history-view.fxml — Historial de sesiones de entrenamiento.
+
+    Estructura simple: filtros arriba + lista enriquecida abajo.
+    Cada celda muestra fecha amigable, badge del tipo, y detalles.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.vitalhybrid.controller.HistoryController"
+      spacing="16"
+      styleClass="content-area">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ═══════════════════════════════════════════
+         CABECERA con título y contador
+    ════════════════════════════════════════════ -->
+    <HBox spacing="20" alignment="CENTER_LEFT">
+        <Label text="Historial de entrenamientos" styleClass="section-title"
+               HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblCount" text="" styleClass="field-label"/>
+    </HBox>
+
+    <!-- ═══════════════════════════════════════════
+         FILTROS
+    ════════════════════════════════════════════ -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Tipo:" styleClass="field-label"/>
+        <ComboBox fx:id="cbFilterType"
+                  styleClass="text-field"
+                  prefWidth="200"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button text="Refrescar"
+                onAction="#handleRefresh"
+                styleClass="secondary-button"/>
+    </HBox>
+
+    <!-- ═══════════════════════════════════════════
+         LISTA DE SESIONES
+    ════════════════════════════════════════════ -->
+    <ListView fx:id="lstSessions"
+              styleClass="history-list"
+              VBox.vgrow="ALWAYS"/>
+
+    <Label fx:id="lblEmpty"
+           text="Aún no has registrado ninguna sesión. Pulsa &quot;Entrenar&quot; en el menú para empezar."
+           styleClass="welcome-label"
+           wrapText="true"
+           visible="false"
+           managed="false"/>
+
+</VBox>

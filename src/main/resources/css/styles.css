@@ -440,3 +440,49 @@
 .icon-button-add:hover {
     -fx-text-fill: #00E676;
 }
+
+/* ── Lista del historial: */
+.history-list .list-cell {
+    -fx-padding: 16 20 16 20;
+}
+
+/* ── Cabecera de tarjeta del historial ── */
+.history-cell-date {
+    -fx-text-fill: #E6E8EB;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.history-cell-fulldate {
+    -fx-text-fill: #9AA0A6;
+    -fx-font-size: 11px;
+}
+
+.history-cell-details {
+    -fx-text-fill: #C2C5CA;
+    -fx-font-size: 13px;
+    -fx-padding: 4 0 0 0;
+}
+
+/* ── Badge según tipo de sesión ── */
+.session-badge {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 3;
+}
+
+.session-badge-strength {
+    -fx-text-fill: #00E676;
+    -fx-background-color: rgba(0, 230, 118, 0.12);
+}
+
+.session-badge-running {
+    -fx-text-fill: #FF6D00;
+    -fx-background-color: rgba(255, 109, 0, 0.15);
+}
+
+.session-badge-mixed {
+    -fx-text-fill: #4FC3F7;
+    -fx-background-color: rgba(79, 195, 247, 0.15);
+}
