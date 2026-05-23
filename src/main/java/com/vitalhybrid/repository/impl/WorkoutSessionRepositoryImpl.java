@@ -3,6 +3,7 @@ package com.vitalhybrid.repository.impl;
 import com.vitalhybrid.config.HibernateUtil;
 import com.vitalhybrid.domain.model.WorkoutSession;
 import com.vitalhybrid.repository.WorkoutSessionRepository;
+import com.vitalhybrid.service.dto.SessionSummaryDTO;
 import org.hibernate.Session;
 import java.time.LocalDate;
 import java.util.List;
@@ -77,6 +78,42 @@ public class WorkoutSessionRepositoryImpl
         } catch (Exception e) {
             log.error("Error findLastSession: {}", e.getMessage(), e);
             throw new RuntimeException("Error buscando última sesión", e);
+        }
+    }
+
+    @Override
+    public List<SessionSummaryDTO> findHistoryAsDtos(Long userId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            // JPQL con constructor de DTO.
+            String hql = """
+                select new com.vitalhybrid.service.dto.SessionSummaryDTO(
+                    ws.id,
+                    ws.sessionDate,
+                    ws.sessionType,
+                    cast(count(distinct se.id) as integer),
+                    coalesce(sum(case
+                        when set.warmup = false and set.completed = true
+                        then set.weight * set.reps
+                        else 0.0
+                    end), 0.0),
+                    ws.durationMinutes,
+                    case when ws.runningSession is not null then true else false end
+                )
+                from WorkoutSession ws
+                left join ws.strengthEntries se
+                left join se.sets set
+                where ws.user.id = :uid
+                group by ws.id, ws.sessionDate, ws.sessionType,
+                         ws.durationMinutes, ws.runningSession
+                order by ws.sessionDate desc, ws.id desc
+                """;
+
+            return session.createQuery(hql, SessionSummaryDTO.class)
+                    .setParameter("uid", userId)
+                    .list();
+        } catch (Exception e) {
+            log.error("Error findHistoryAsDtos: {}", e.getMessage(), e);
+            throw new RuntimeException("Error cargando historial", e);
         }
     }
 }

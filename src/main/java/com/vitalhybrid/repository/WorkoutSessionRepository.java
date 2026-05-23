@@ -1,6 +1,8 @@
 package com.vitalhybrid.repository;
 
 import com.vitalhybrid.domain.model.WorkoutSession;
+import com.vitalhybrid.service.dto.SessionSummaryDTO;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,4 +22,10 @@ public interface WorkoutSessionRepository
 
     /** Última sesión registrada por el usuario. */
     WorkoutSession findLastSession(Long userId);
+
+    /**
+     * Devuelve el historial como DTOs construidos en una sola consulta SQL.
+     * Evita LazyInitializationException
+     */
+    List<SessionSummaryDTO> findHistoryAsDtos(Long userId);
 }

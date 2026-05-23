@@ -72,11 +72,25 @@ public class WorkoutServiceImpl implements WorkoutService {
                     "La entrada debe traer su orderIndex asignado por el cliente.");
         }
 
+        // Establecer la relación con la sesión
         entry.setWorkoutSession(session);
+
+        // Persistir el entry directamente. El CascadeType.ALL
+        try (org.hibernate.Session hibSession =
+                     com.vitalhybrid.config.HibernateUtil.getSessionFactory().openSession()) {
+            org.hibernate.Transaction tx = hibSession.beginTransaction();
+            try {
+                hibSession.persist(entry);
+                tx.commit();
+            } catch (Exception e) {
+                tx.rollback();
+                throw e;
+            }
+        }
 
         log.info("Añadido ejercicio {} (orden {}) a sesión {}",
                 entry.getExercise().getName(), entry.getOrderIndex(), sessionId);
-        return sessionRepository.save(session);
+        return session;
     }
 
     @Override
@@ -120,12 +134,7 @@ public class WorkoutServiceImpl implements WorkoutService {
 
     @Override
     public List<SessionSummaryDTO> getHistory(Long userId) {
-        List<WorkoutSession> sessions =
-                sessionRepository.findByUserOrderByDateDesc(userId);
-
-        return sessions.stream()
-                .map(this::toSummaryDTO)
-                .toList();
+        return sessionRepository.findHistoryAsDtos(userId);
     }
 
     @Override
@@ -163,7 +172,7 @@ public class WorkoutServiceImpl implements WorkoutService {
      * Convierte una WorkoutSession en su DTO de resumen,
      * calculando el volumen total con MetricsCalculator.
      */
-    private SessionSummaryDTO toSummaryDTO(WorkoutSession s) {
+    /*private SessionSummaryDTO toSummaryDTO(WorkoutSession s) {
         double totalVolume = s.getStrengthEntries().stream()
                 .flatMap(e -> e.getSets().stream())
                 .filter(set -> !set.isWarmup() && set.isCompleted())
@@ -179,5 +188,5 @@ public class WorkoutServiceImpl implements WorkoutService {
                 s.getDurationMinutes(),
                 s.hasRunning()
         );
-    }
+    }*/
 }
