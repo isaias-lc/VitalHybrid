@@ -80,7 +80,7 @@ public class MainController {
     private void showHistory() {
         log.debug("Navegación → Historial");
         setActiveButton(btnHistory);
-        showPlaceholder("Historial");
+        loadScreen("/fxml/history-view.fxml");
     }
 
     @FXML
