@@ -85,24 +85,19 @@ class WorkoutServiceImplTest {
     }
 
     @Test
-    @DisplayName("addStrengthExercise requiere orderIndex asignado")
-    void addStrengthExercise_assignsOrder() {
+    @DisplayName("addStrengthExercise sin exercise lanza excepción")
+    void addStrengthExercise_noExercise_throws() {
         WorkoutSession session = new WorkoutSession(testUser, WorkoutType.STRENGTH);
         session.setStatus(SessionStatus.IN_PROGRESS);
 
         when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
-        when(sessionRepository.save(any(WorkoutSession.class)))
-                .thenAnswer(inv -> inv.getArgument(0));
 
-        Exercise ex = new Exercise("Sentadilla", MuscleGroup.LEGS, ExerciseType.COMPOUND);
         StrengthEntry entry = new StrengthEntry();
-        entry.setExercise(ex);
-        entry.setOrderIndex(1);  // el cliente debe asignarlo
+        entry.setOrderIndex(1);
+        // sin setExercise
 
-        workoutService.addStrengthExercise(1L, entry);
-
-        assertEquals(1, entry.getOrderIndex());
-        assertEquals(session, entry.getWorkoutSession());
+        assertThrows(IllegalArgumentException.class,
+                () -> workoutService.addStrengthExercise(1L, entry));
     }
 
     @Test
@@ -169,21 +164,20 @@ class WorkoutServiceImplTest {
     }
 
     @Test
-    @DisplayName("getHistory devuelve DTOs con volumen calculado")
+    @DisplayName("getHistory devuelve los DTOs proporcionados por el repositorio")
     void getHistory_returnsDtosWithVolume() {
-        WorkoutSession session = new WorkoutSession(testUser, WorkoutType.STRENGTH);
-        session.setSessionDate(LocalDate.now());
+        SessionSummaryDTO dto = new SessionSummaryDTO(
+                1L,
+                LocalDate.now(),
+                WorkoutType.STRENGTH,
+                1,
+                1280.0,
+                null,
+                false
+        );
 
-        Exercise ex = new Exercise("Sentadilla", MuscleGroup.LEGS, ExerciseType.COMPOUND);
-        StrengthEntry entry = new StrengthEntry(session, ex, 1);
-        StrengthSet set1 = new StrengthSet(1, 8, 80); // 640
-        StrengthSet set2 = new StrengthSet(2, 8, 80); // 640
-        entry.addSet(set1);
-        entry.addSet(set2);
-        session.addStrengthEntry(entry);
-
-        when(sessionRepository.findByUserOrderByDateDesc(1L))
-                .thenReturn(List.of(session));
+        when(sessionRepository.findHistoryAsDtos(1L))
+                .thenReturn(List.of(dto));
 
         List<SessionSummaryDTO> history = workoutService.getHistory(1L);
 
