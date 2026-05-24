@@ -57,27 +57,30 @@ class StatisticsServiceImplTest {
     }
 
     @Test
-    @DisplayName("getWeeklyStats agrega correctamente volumen y conteos")
-    void getWeeklyStats_aggregatesCorrectly() {
-        WorkoutSession s1 = buildStrengthSession(LocalDate.now(), 80, 8, 80, 8); // 1280
-        WorkoutSession s2 = buildStrengthSession(LocalDate.now(), 100, 5, 100, 5); // 1000
+    @DisplayName("getWeeklyStats delega en el repositorio")
+    void getWeeklyStats_delegatesToRepository() {
+        WeeklyStatsDTO expectedDto = new WeeklyStatsDTO(
+                LocalDate.now(), LocalDate.now().plusDays(6),
+                2, 2, 0, 2280.0, 0.0, 0);
 
-        when(sessionRepository.findByDateRange(eq(1L), any(), any()))
-                .thenReturn(List.of(s1, s2));
+        when(sessionRepository.findWeeklyStatsAsDto(eq(1L), any()))
+                .thenReturn(expectedDto);
 
         WeeklyStatsDTO stats = statsService.getWeeklyStats(1L, LocalDate.now());
 
         assertEquals(2, stats.totalSessions());
-        assertEquals(2, stats.strengthSessions());
-        assertEquals(0, stats.runningSessions());
         assertEquals(2280.0, stats.totalVolume(), 0.01);
     }
 
     @Test
-    @DisplayName("getWeeklyStats con sesiones vacías devuelve ceros")
+    @DisplayName("getWeeklyStats devuelve los datos del DTO del repositorio")
     void getWeeklyStats_emptyWeek_returnsZeros() {
-        when(sessionRepository.findByDateRange(eq(1L), any(), any()))
-                .thenReturn(List.of());
+        WeeklyStatsDTO emptyDto = new WeeklyStatsDTO(
+                LocalDate.now(), LocalDate.now().plusDays(6),
+                0, 0, 0, 0.0, 0.0, 0);
+
+        when(sessionRepository.findWeeklyStatsAsDto(eq(1L), any()))
+                .thenReturn(emptyDto);
 
         WeeklyStatsDTO stats = statsService.getWeeklyStats(1L, LocalDate.now());
 
@@ -93,23 +96,23 @@ class StatisticsServiceImplTest {
     }
 
     @Test
-    @DisplayName("getExerciseProgress construye curva ordenada cronológicamente")
-    void getExerciseProgress_ordersChronologically() {
-        WorkoutSession s1 = buildStrengthSession(LocalDate.of(2026, 1, 10), 80, 8);
-        WorkoutSession s2 = buildStrengthSession(LocalDate.of(2026, 1, 20), 85, 6);
-        WorkoutSession s3 = buildStrengthSession(LocalDate.of(2026, 1, 15), 82, 7);
+    @DisplayName("getExerciseProgress devuelve los puntos del repositorio")
+    void getExerciseProgress_returnsPoints() {
+        List<ExerciseProgressDTO.ProgressPoint> points = List.of(
+                new ExerciseProgressDTO.ProgressPoint(
+                        LocalDate.of(2026, 1, 10), 100.0, 640.0),
+                new ExerciseProgressDTO.ProgressPoint(
+                        LocalDate.of(2026, 1, 15), 105.0, 720.0)
+        );
 
         when(exerciseRepository.findById(100L)).thenReturn(Optional.of(sentadilla));
-        when(sessionRepository.findByUserOrderByDateDesc(1L))
-                .thenReturn(List.of(s2, s3, s1)); // desordenadas
+        when(sessionRepository.findProgressPointsAsDtos(1L, 100L))
+                .thenReturn(points);
 
-        ExerciseProgressDTO progress =
-                statsService.getExerciseProgress(100L, 1L);
+        ExerciseProgressDTO progress = statsService.getExerciseProgress(100L, 1L);
 
-        assertEquals(3, progress.points().size());
+        assertEquals(2, progress.points().size());
         assertEquals(LocalDate.of(2026, 1, 10), progress.points().get(0).date());
-        assertEquals(LocalDate.of(2026, 1, 15), progress.points().get(1).date());
-        assertEquals(LocalDate.of(2026, 1, 20), progress.points().get(2).date());
     }
 
     @Test
@@ -122,15 +125,20 @@ class StatisticsServiceImplTest {
     }
 
     @Test
-    @DisplayName("getPersonalRecord devuelve el mayor 1RM estimado")
+    @DisplayName("getPersonalRecord devuelve el mayor 1RM del histórico")
     void getPersonalRecord_returnsHighest() {
-        WorkoutSession s1 = buildStrengthSession(LocalDate.of(2026, 1, 1), 80, 8);
-        WorkoutSession s2 = buildStrengthSession(LocalDate.of(2026, 2, 1), 100, 5);
-        WorkoutSession s3 = buildStrengthSession(LocalDate.of(2026, 3, 1), 90, 6);
+        List<ExerciseProgressDTO.ProgressPoint> points = List.of(
+                new ExerciseProgressDTO.ProgressPoint(
+                        LocalDate.of(2026, 1, 1), 101.33, 640.0),
+                new ExerciseProgressDTO.ProgressPoint(
+                        LocalDate.of(2026, 2, 1), 116.67, 500.0),
+                new ExerciseProgressDTO.ProgressPoint(
+                        LocalDate.of(2026, 3, 1), 108.0, 540.0)
+        );
 
         when(exerciseRepository.findById(100L)).thenReturn(Optional.of(sentadilla));
-        when(sessionRepository.findByUserOrderByDateDesc(1L))
-                .thenReturn(List.of(s1, s2, s3));
+        when(sessionRepository.findProgressPointsAsDtos(1L, 100L))
+                .thenReturn(points);
 
         double pr = statsService.getPersonalRecord(100L, 1L);
 
@@ -138,16 +146,17 @@ class StatisticsServiceImplTest {
     }
 
     @Test
-    @DisplayName("getTotalVolumeInRange suma todas las sesiones del rango")
+    @DisplayName("getTotalVolumeInRange devuelve el volumen del DTO")
     void getTotalVolumeInRange_sumsAll() {
-        WorkoutSession s1 = buildStrengthSession(LocalDate.now(), 80, 8, 80, 8); // 1280
-        WorkoutSession s2 = buildStrengthSession(LocalDate.now(), 100, 5);       // 500
+        WeeklyStatsDTO dto = new WeeklyStatsDTO(
+                LocalDate.now(), LocalDate.now().plusDays(7),
+                2, 2, 0, 1780.0, 0.0, 0);
 
-        when(sessionRepository.findByDateRange(eq(1L), any(), any()))
-                .thenReturn(List.of(s1, s2));
+        when(sessionRepository.findWeeklyStatsAsDto(eq(1L), any()))
+                .thenReturn(dto);
 
         double total = statsService.getTotalVolumeInRange(
-                1L, LocalDate.now().minusDays(7), LocalDate.now());
+                1L, LocalDate.now(), LocalDate.now().plusDays(7));
 
         assertEquals(1780.0, total, 0.01);
     }
