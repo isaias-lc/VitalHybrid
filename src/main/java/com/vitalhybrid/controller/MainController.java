@@ -73,7 +73,6 @@ public class MainController {
         log.debug("Navegación → Entrenar");
         setActiveButton(btnWorkout);
         loadScreen("/fxml/workout-view.fxml");
-        //showPlaceholder("Entrenar");
     }
 
     @FXML
@@ -87,7 +86,7 @@ public class MainController {
     private void showStatistics() {
         log.debug("Navegación → Estadísticas");
         setActiveButton(btnStatistics);
-        showPlaceholder("Estadísticas");
+        loadScreen("/fxml/statistics-view.fxml");
     }
 
     @FXML
