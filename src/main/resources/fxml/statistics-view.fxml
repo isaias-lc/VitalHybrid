@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    statistics-view.fxml — Pantalla de estadísticas y progresión.
+
+    Estructura:
+      - Tres tarjetas de métricas semanales arriba
+      - Gráfico de progresión de ejercicio en el centro
+      - Tarjeta de récord personal a la derecha del gráfico
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.vitalhybrid.controller.StatisticsController"
+            fitToWidth="true"
+            styleClass="content-area"
+            hbarPolicy="NEVER">
+
+    <VBox spacing="20">
+        <padding>
+            <Insets top="8" right="8" bottom="8" left="8"/>
+        </padding>
+
+        <Label text="Estadísticas" styleClass="section-title"/>
+
+        <!-- ═══════════════════════════════════════════
+             BLOQUE 1 — Tarjetas de métricas semanales
+        ════════════════════════════════════════════ -->
+        <HBox spacing="16">
+
+            <VBox styleClass="card" spacing="8" HBox.hgrow="ALWAYS"
+                  alignment="CENTER_LEFT">
+                <Label text="ESTA SEMANA" styleClass="metric-label"/>
+                <Label fx:id="lblWeekSessions" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblWeekSessionsDetail" text="" styleClass="field-label"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" HBox.hgrow="ALWAYS"
+                  alignment="CENTER_LEFT">
+                <Label text="VOLUMEN TOTAL" styleClass="metric-label"/>
+                <Label fx:id="lblWeekVolume" text="—" styleClass="metric-value"/>
+                <Label text="kg levantados" styleClass="field-label"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" HBox.hgrow="ALWAYS"
+                  alignment="CENTER_LEFT">
+                <Label text="KM SEMANALES" styleClass="metric-label"/>
+                <Label fx:id="lblWeekDistance" text="—" styleClass="metric-value"/>
+                <Label text="corridos" styleClass="field-label"/>
+            </VBox>
+
+        </HBox>
+
+        <!-- ═══════════════════════════════════════════
+             BLOQUE 2 — Gráfico de progresión + récord
+        ════════════════════════════════════════════ -->
+        <HBox spacing="16">
+
+            <!-- Gráfico principal -->
+            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS">
+
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="Progresión de fuerza" styleClass="section-title"
+                           HBox.hgrow="ALWAYS"/>
+                    <Label text="Ejercicio:" styleClass="field-label"/>
+                    <ComboBox fx:id="cbExercise"
+                              styleClass="text-field"
+                              prefWidth="220"
+                              promptText="Selecciona..."/>
+                </HBox>
+
+                <!-- Contenedor del gráfico -->
+                <StackPane fx:id="chartContainer" prefHeight="320">
+                    <LineChart fx:id="progressChart"
+                               styleClass="progress-chart"
+                               legendVisible="false"
+                               animated="false"
+                               createSymbols="true">
+                        <xAxis>
+                            <CategoryAxis fx:id="xAxis" label="Fecha"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis fx:id="yAxis" label="1RM estimado (kg)"
+                                        forceZeroInRange="false"/>
+                        </yAxis>
+                    </LineChart>
+
+                    <Label fx:id="lblChartEmpty"
+                           text="Selecciona un ejercicio para ver su progresión."
+                           styleClass="welcome-label"
+                           visible="true" managed="true"/>
+                </StackPane>
+
+            </VBox>
+
+            <!-- Tarjeta lateral con récord personal -->
+            <VBox styleClass="card" spacing="12" prefWidth="240" minWidth="220">
+
+                <Label text="Récord personal" styleClass="section-title"/>
+
+                <VBox spacing="4">
+                    <Label text="MEJOR 1RM ESTIMADO" styleClass="metric-label"/>
+                    <Label fx:id="lblPr" text="—" styleClass="metric-value"/>
+                    <Label fx:id="lblPrDetail" text="" styleClass="field-label"/>
+                </VBox>
+
+                <Separator/>
+
+                <Label fx:id="lblPrHint"
+                       text="Selecciona un ejercicio en el gráfico."
+                       styleClass="field-label" wrapText="true"/>
+
+            </VBox>
+
+        </HBox>
+
+    </VBox>
+
+</ScrollPane>
+

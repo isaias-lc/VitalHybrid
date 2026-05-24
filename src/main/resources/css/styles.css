@@ -486,3 +486,58 @@
     -fx-text-fill: #4FC3F7;
     -fx-background-color: rgba(79, 195, 247, 0.15);
 }
+
+/* ── LineChart con tema oscuro ── */
+.progress-chart {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* Plot area (zona donde se dibuja la curva) */
+.progress-chart .chart-plot-background {
+    -fx-background-color: #0F1115;
+}
+
+.progress-chart .chart-vertical-grid-lines {
+    -fx-stroke: #2A2F3A;
+    -fx-stroke-dash-array: 2 4;
+}
+
+.progress-chart .chart-horizontal-grid-lines {
+    -fx-stroke: #2A2F3A;
+    -fx-stroke-dash-array: 2 4;
+}
+
+.progress-chart .axis {
+    -fx-tick-label-fill: #9AA0A6;
+    -fx-font-size: 11px;
+}
+
+.progress-chart .axis-label {
+    -fx-text-fill: #C2C5CA;
+    -fx-font-size: 12px;
+}
+
+.progress-chart .axis .axis-tick-mark,
+.progress-chart .axis .axis-minor-tick-mark {
+    -fx-stroke: #2A2F3A;
+}
+
+.progress-chart .chart-vertical-zero-line,
+.progress-chart .chart-horizontal-zero-line {
+    -fx-stroke: #2A2F3A;
+}
+
+/* Línea del gráfico verde */
+.progress-chart .chart-series-line {
+    -fx-stroke: #00E676;
+    -fx-stroke-width: 2.5;
+}
+
+/* Puntos del gráfico */
+.progress-chart .chart-line-symbol {
+    -fx-background-color: #00E676, #0F1115;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 6px;
+    -fx-padding: 5px;
+}
