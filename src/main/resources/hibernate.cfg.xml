@@ -31,19 +31,15 @@
             org.hibernate.community.dialect.SQLiteDialect
         </property>
 
-        <!-- ═══════════════════════════════════════
-             Gestión del esquema
-             update → crea tablas si no existen y aplica
-             cambios no destructivos en cada arranque.
-             En producción se cambiaría a validate.
-        ════════════════════════════════════════ -->
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- ═══════════════════════════════════════
-             Pool de conexiones básico (C3P0 no es
-             necesario para app monousuario de escritorio)
+            Pool de conexiones — tamaño adecuado para
+            aplicación de escritorio con múltiples
+            Tasks de JavaFX en paralelo. Aunque sea
+            monousuario, cada Task necesita su conexión.
         ════════════════════════════════════════ -->
-        <property name="hibernate.connection.pool_size">1</property>
+        <property name="hibernate.connection.pool_size">10</property>
 
         <!-- ═══════════════════════════════════════
              Logging SQL — activar durante desarrollo,
