@@ -51,41 +51,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         if (weekStart == null) {
             throw new IllegalArgumentException("La fecha de inicio es obligatoria.");
         }
-
-        LocalDate weekEnd = weekStart.plusDays(6);
-        List<WorkoutSession> sessions =
-                sessionRepository.findByDateRange(userId, weekStart, weekEnd);
-
-        int strengthCount = 0;
-        int runningCount = 0;
-        double totalVolume = 0.0;
-        double totalDistance = 0.0;
-        int totalDuration = 0;
-
-        for (WorkoutSession s : sessions) {
-            if (s.hasStrength()) strengthCount++;
-            if (s.hasRunning()) {
-                runningCount++;
-                totalDistance += s.getRunningSession().getDistanceKm();
-            }
-
-            totalVolume += sessionVolume(s);
-
-            if (s.getDurationMinutes() != null) {
-                totalDuration += s.getDurationMinutes();
-            }
-        }
-
-        return new WeeklyStatsDTO(
-                weekStart,
-                weekEnd,
-                sessions.size(),
-                strengthCount,
-                runningCount,
-                MetricsCalculator.round(totalVolume, 2),
-                MetricsCalculator.round(totalDistance, 2),
-                totalDuration
-        );
+        return sessionRepository.findWeeklyStatsAsDto(userId, weekStart);
     }
 
     @Override
@@ -101,25 +67,13 @@ public class StatisticsServiceImpl implements StatisticsService {
                 .orElseThrow(() -> new IllegalStateException(
                         "El ejercicio con ID " + exerciseId + " no existe."));
 
-        List<WorkoutSession> sessions =
-                sessionRepository.findByUserOrderByDateDesc(userId);
-
-        // Por cada sesión, busca la entrada de este ejercicio (si existe)
-        // y construye un punto de la curva: fecha, 1RM estimado, volumen.
-        List<ProgressPoint> points = sessions.stream()
-                .map(s -> buildProgressPoint(s, exerciseId))
-                .filter(p -> p != null) // sesiones sin este ejercicio se descartan
-                .sorted(Comparator.comparing(ProgressPoint::date))
-                .collect(Collectors.toList());
+        List<ExerciseProgressDTO.ProgressPoint> points =
+                sessionRepository.findProgressPointsAsDtos(userId, exerciseId);
 
         log.info("Progresión de '{}' calculada: {} puntos",
                 exercise.getName(), points.size());
 
-        return new ExerciseProgressDTO(
-                exercise.getId(),
-                exercise.getName(),
-                points
-        );
+        return new ExerciseProgressDTO(exercise.getId(), exercise.getName(), points);
     }
 
     @Override
@@ -138,58 +92,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                     "La fecha de inicio debe ser anterior a la de fin.");
         }
 
-        List<WorkoutSession> sessions =
-                sessionRepository.findByDateRange(userId, from, to);
-
-        double total = sessions.stream()
-                .mapToDouble(this::sessionVolume)
-                .sum();
-
-        return MetricsCalculator.round(total, 2);
-    }
-
-    // ── Helpers ─────────────────────────────────────────
-
-    /**
-     * Calcula el volumen total de una sesión sumando los volúmenes
-     * efectivos de todas sus entradas (excluyendo calentamientos y fallos).
-     */
-    private double sessionVolume(WorkoutSession session) {
-        return session.getStrengthEntries().stream()
-                .flatMap(e -> e.getSets().stream())
-                .filter(set -> !set.isWarmup() && set.isCompleted())
-                .mapToDouble(set -> set.getWeight() * set.getReps())
-                .sum();
-    }
-
-    /**
-     * Busca la entry de un ejercicio concreto en una sesión y construye
-     * un ProgressPoint con su 1RM estimado y volumen.
-     * Devuelve null si la sesión no contiene ese ejercicio.
-     */
-    private ProgressPoint buildProgressPoint(WorkoutSession session, Long exerciseId) {
-        StrengthEntry entry = session.getStrengthEntries().stream()
-                .filter(e -> e.getExercise().getId().equals(exerciseId))
-                .findFirst()
-                .orElse(null);
-
-        if (entry == null) {
-            return null;
-        }
-
-        StrengthSet topSet = entry.getTopSet();
-        if (topSet == null) {
-            return null; // entradas sin series efectivas (solo calentamientos)
-        }
-
-        double oneRm = MetricsCalculator.epleyOneRepMax(
-                topSet.getWeight(), topSet.getReps());
-        double volume = entry.calculateVolume();
-
-        return new ProgressPoint(
-                session.getSessionDate(),
-                MetricsCalculator.round(oneRm, 2),
-                MetricsCalculator.round(volume, 2)
-        );
+        WeeklyStatsDTO stats = sessionRepository.findWeeklyStatsAsDto(userId, from);
+        return stats.totalVolume();
     }
 }

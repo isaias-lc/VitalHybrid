@@ -3,7 +3,9 @@ package com.vitalhybrid.repository.impl;
 import com.vitalhybrid.config.HibernateUtil;
 import com.vitalhybrid.domain.model.WorkoutSession;
 import com.vitalhybrid.repository.WorkoutSessionRepository;
+import com.vitalhybrid.service.dto.ExerciseProgressDTO;
 import com.vitalhybrid.service.dto.SessionSummaryDTO;
+import com.vitalhybrid.service.dto.WeeklyStatsDTO;
 import org.hibernate.Session;
 import java.time.LocalDate;
 import java.util.List;
@@ -116,4 +118,121 @@ public class WorkoutSessionRepositoryImpl
             throw new RuntimeException("Error cargando historial", e);
         }
     }
+
+    @Override
+    public WeeklyStatsDTO findWeeklyStatsAsDto(Long userId, LocalDate weekStart) {
+        LocalDate weekEnd = weekStart.plusDays(6);
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            String hql = """
+                select new com.vitalhybrid.service.dto.WeeklyStatsDTO(
+                    :weekStart,
+                    :weekEnd,
+                    cast(count(distinct ws.id) as integer),
+                    cast(count(distinct case
+                        when ws.sessionType = com.vitalhybrid.domain.enums.WorkoutType.STRENGTH
+                          or ws.sessionType = com.vitalhybrid.domain.enums.WorkoutType.MIXED
+                        then ws.id else null end) as integer),
+                    cast(count(distinct case
+                        when ws.sessionType = com.vitalhybrid.domain.enums.WorkoutType.RUNNING
+                          or ws.sessionType = com.vitalhybrid.domain.enums.WorkoutType.MIXED
+                        then ws.id else null end) as integer),
+                    coalesce(sum(case
+                        when st.warmup = false and st.completed = true
+                        then st.weight * st.reps
+                        else 0.0
+                    end), 0.0),
+                    coalesce(sum(distinct case
+                        when rs.id is not null then rs.distanceKm
+                        else 0.0
+                    end), 0.0),
+                    cast(coalesce(sum(distinct
+                        case when ws.durationMinutes is not null
+                             then ws.durationMinutes else 0 end), 0) as integer)
+                )
+                from WorkoutSession ws
+                left join ws.strengthEntries se
+                left join se.sets st
+                left join ws.runningSession rs
+                where ws.user.id = :uid
+                  and ws.sessionDate between :weekStart and :weekEnd
+                """;
+
+            WeeklyStatsDTO result = session.createQuery(hql, WeeklyStatsDTO.class)
+                    .setParameter("uid", userId)
+                    .setParameter("weekStart", weekStart)
+                    .setParameter("weekEnd", weekEnd)
+                    .uniqueResult();
+
+            // Si no hay sesiones, la query devuelve un DTO con todos los
+            // campos a cero, lo cual ya es correcto para mostrar.
+            return result != null ? result :
+                    new WeeklyStatsDTO(weekStart, weekEnd, 0, 0, 0, 0.0, 0.0, 0);
+
+        } catch (Exception e) {
+            log.error("Error findWeeklyStatsAsDto: {}", e.getMessage(), e);
+            throw new RuntimeException("Error cargando estadísticas semanales", e);
+        }
+    }
+
+    @Override
+    public List<ExerciseProgressDTO.ProgressPoint> findProgressPointsAsDtos(
+            Long userId, Long exerciseId) {
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            // Por cada sesión donde aparece el ejercicio, calcula:
+            //   - El peso máximo levantado en serie efectiva (top set)
+            //   - Las reps de esa serie
+            //   - El volumen total del ejercicio en esa sesión
+            // El 1RM lo calculamos en Java a partir del top set
+            // porque la fórmula Epley es compleja de expresar en JPQL.
+            String hql = """
+                select ws.sessionDate,
+                       max(case
+                           when st.warmup = false and st.completed = true
+                           then st.weight else 0.0 end),
+                       coalesce(sum(case
+                           when st.warmup = false and st.completed = true
+                           then st.weight * st.reps else 0.0 end), 0.0)
+                from WorkoutSession ws
+                join ws.strengthEntries se
+                join se.sets st
+                where ws.user.id = :uid
+                  and se.exercise.id = :eid
+                group by ws.sessionDate, ws.id
+                order by ws.sessionDate asc
+                """;
+
+            @SuppressWarnings("unchecked")
+            List<Object[]> rows = session.createQuery(hql)
+                    .setParameter("uid", userId)
+                    .setParameter("eid", exerciseId)
+                    .list();
+
+            return rows.stream()
+                    .map(row -> {
+                        LocalDate date = (LocalDate) row[0];
+                        Double topWeight = (Double) row[1];
+                        Double volume = (Double) row[2];
+
+                        if (topWeight == null || topWeight == 0.0) return null;
+
+                        double oneRm = topWeight * (1 + 5.0 / 30.0);
+
+                        return new ExerciseProgressDTO.ProgressPoint(
+                                date,
+                                Math.round(oneRm * 100.0) / 100.0,
+                                volume != null ? volume : 0.0);
+                    })
+                    .filter(p -> p != null)
+                    .toList();
+
+        } catch (Exception e) {
+            log.error("Error findProgressPointsAsDtos: {}", e.getMessage(), e);
+            throw new RuntimeException("Error cargando progresión", e);
+        }
+    }
+
+
 }
