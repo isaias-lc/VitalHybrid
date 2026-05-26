@@ -65,7 +65,7 @@ public class MainController {
     private void showDashboard() {
         log.debug("Navegación → Dashboard");
         setActiveButton(btnDashboard);
-        showPlaceholder("Dashboard");
+        loadScreen("/fxml/dashboard-view.fxml");
     }
 
     @FXML
