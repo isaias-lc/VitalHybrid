@@ -105,13 +105,27 @@ public class WorkoutServiceImpl implements WorkoutService {
                     "La sesión ya tiene datos de running registrados.");
         }
 
-        // Calcula el ritmo medio antes de persistir.
+        // Calcula el ritmo medio antes de persistir
         running.calculatePace();
-        session.setRunningSession(running);
+
+        running.setWorkoutSession(session);
+
+        // Persistimos el RunningSession directamente, igual que con addStrengthExercise.
+        try (org.hibernate.Session hibSession =
+                     com.vitalhybrid.config.HibernateUtil.getSessionFactory().openSession()) {
+            org.hibernate.Transaction tx = hibSession.beginTransaction();
+            try {
+                hibSession.persist(running);
+                tx.commit();
+            } catch (Exception e) {
+                tx.rollback();
+                throw e;
+            }
+        }
 
         log.info("Añadidos datos de running ({} km) a sesión {}",
                 running.getDistanceKm(), sessionId);
-        return sessionRepository.save(session);
+        return session;
     }
 
     @Override
