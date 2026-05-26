@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+        <!--
+            dashboard-view.fxml — Pantalla de bienvenida al arrancar la app.
+
+            Muestra dos bloques:
+              - Saludo personalizado con el nombre del usuario y la fecha
+              - Resumen de la última sesión registrada
+
+            Si no existe perfil, en lugar del saludo personalizado se muestra
+            un mensaje de bienvenida invitando al usuario a crear su perfil.
+        -->
+
+        <?import javafx.geometry.Insets?>
+        <?import javafx.scene.control.*?>
+        <?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.vitalhybrid.controller.DashboardController"
+            fitToWidth="true"
+            styleClass="content-area"
+            hbarPolicy="NEVER">
+
+    <VBox spacing="24">
+        <padding>
+            <Insets top="8" right="8" bottom="8" left="8"/>
+        </padding>
+
+        <!-- ═══════════════════════════════════════════
+             BLOQUE DE SALUDO PERSONALIZADO
+             Visible cuando existe perfil de usuario.
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="greetingBox" spacing="6">
+
+            <Label fx:id="lblGreeting"
+                   text=""
+                   styleClass="section-title"/>
+
+            <Label fx:id="lblDate"
+                   text=""
+                   styleClass="field-label"/>
+
+        </VBox>
+
+        <!-- ═══════════════════════════════════════════
+             BLOQUE DE BIENVENIDA SIN PERFIL
+             Visible solo cuando no hay perfil creado.
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="welcomeBox"
+              styleClass="card"
+              spacing="10"
+              visible="false"
+              managed="false">
+
+            <Label text="Bienvenido a VitalHybrid"
+                   styleClass="section-title"/>
+
+            <Label text="Crea tu perfil desde la sección 'Perfil' para empezar a registrar tus entrenamientos."
+                   styleClass="field-label"
+                   wrapText="true"/>
+
+        </VBox>
+
+        <!-- ═══════════════════════════════════════════
+             BLOQUE DE ÚLTIMA SESIÓN
+             Visible cuando existe perfil y al menos una sesión.
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="lastSessionBox" spacing="14">
+
+            <Label text="TU ÚLTIMO ENTRENAMIENTO"
+                   styleClass="metric-label"/>
+
+            <VBox styleClass="card" spacing="6" maxWidth="700">
+
+                <Label fx:id="lblLastSessionRelative"
+                       text="—"
+                       styleClass="section-title"/>
+
+                <Label fx:id="lblLastSessionDate"
+                       text=""
+                       styleClass="field-label"/>
+
+                <Label fx:id="lblLastSessionDetails"
+                       text=""
+                       styleClass="field-label"
+                       wrapText="true"/>
+
+            </VBox>
+
+        </VBox>
+
+        <!-- ═══════════════════════════════════════════
+             ESTADO "SIN SESIONES TODAVÍA"
+             Visible cuando hay perfil pero no hay sesiones.
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="noSessionsBox"
+              styleClass="card"
+              spacing="10"
+              visible="false"
+              managed="false">
+
+            <Label text="Aún no has registrado entrenamientos"
+                   styleClass="section-title"/>
+
+            <Label text="Cuando registres tu primera sesión desde 'Entrenar', aparecerá un resumen aquí."
+                   styleClass="field-label"
+                   wrapText="true"/>
+
+        </VBox>
+
+    </VBox>
+
+</ScrollPane>
