@@ -110,6 +110,112 @@
                    styleClass="field-label" wrapText="true"/>
         </VBox>
 
+        <!-- ═══════════════════════════════════════════
+             SECCIÓN DE RUNNING
+             Visible solo cuando la sesión es RUNNING o MIXED.
+             Permite registrar la distancia, duración, ritmo
+             calculado automáticamente, y datos opcionales.
+        ════════════════════════════════════════════ -->
+        <VBox fx:id="runningSection"
+              styleClass="card"
+              spacing="16"
+              visible="false"
+              managed="false">
+
+            <Label text="Sesión de cardio" styleClass="section-title"/>
+
+            <!-- ── Datos esenciales ── -->
+            <GridPane hgap="14" vgap="12">
+
+                <!-- Fila 0: Distancia -->
+                <Label text="Distancia (km):" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <TextField fx:id="tfDistance"
+                           styleClass="text-field"
+                           prefWidth="100"
+                           promptText="0.0"
+                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                <!-- Fila 1: Duración (3 campos en línea) -->
+                <Label text="Duración:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <HBox spacing="6" alignment="CENTER_LEFT"
+                      GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <TextField fx:id="tfHours"
+                               styleClass="text-field"
+                               prefWidth="55" promptText="0"/>
+                    <Label text="h" styleClass="field-label"/>
+                    <TextField fx:id="tfMinutes"
+                               styleClass="text-field"
+                               prefWidth="55" promptText="0"/>
+                    <Label text="m" styleClass="field-label"/>
+                    <TextField fx:id="tfSeconds"
+                               styleClass="text-field"
+                               prefWidth="55" promptText="0"/>
+                    <Label text="s" styleClass="field-label"/>
+                </HBox>
+
+                <!-- Fila 2: Ritmo calculado (solo lectura) -->
+                <Label text="Ritmo medio:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <Label fx:id="lblPace"
+                       text="--:--"
+                       styleClass="metric-value"
+                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+            </GridPane>
+
+            <Separator/>
+
+            <!-- ── Datos opcionales ── -->
+            <Label text="Datos adicionales (opcional)" styleClass="field-label"/>
+
+            <GridPane hgap="14" vgap="12">
+
+                <!-- Fila 0: Frecuencia cardíaca media -->
+                <Label text="Frec. cardíaca media:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <HBox spacing="6" alignment="CENTER_LEFT"
+                      GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <TextField fx:id="tfHeartRate"
+                               styleClass="text-field"
+                               prefWidth="80" promptText="ppm"/>
+                    <Label text="ppm" styleClass="field-label"/>
+                </HBox>
+
+                <!-- Fila 1: Desnivel positivo -->
+                <Label text="Desnivel positivo:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <HBox spacing="6" alignment="CENTER_LEFT"
+                      GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <TextField fx:id="tfElevation"
+                               styleClass="text-field"
+                               prefWidth="80" promptText="0"/>
+                    <Label text="m" styleClass="field-label"/>
+                </HBox>
+
+                <!-- Fila 2: Nombre de la ruta -->
+                <Label text="Nombre de la ruta:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <TextField fx:id="tfRouteName"
+                           styleClass="text-field"
+                           prefWidth="300"
+                           promptText="Ej. Parque del Retiro"
+                           GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                <!-- Fila 3: Condiciones meteorológicas -->
+                <Label text="Condiciones:" styleClass="field-label"
+                       GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="cbWeather"
+                          styleClass="text-field"
+                          prefWidth="200"
+                          promptText="Selecciona..."
+                          GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+            </GridPane>
+
+        </VBox>
+
     </VBox>
 
 </ScrollPane>
