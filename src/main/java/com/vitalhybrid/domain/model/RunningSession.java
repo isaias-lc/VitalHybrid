@@ -1,5 +1,6 @@
 package com.vitalhybrid.domain.model;
 
+import com.vitalhybrid.domain.enums.WeatherCondition;
 import jakarta.persistence.*;
 
 /**
@@ -39,8 +40,9 @@ public class RunningSession {
     @Column(name = "route_name", length = 150)
     private String routeName;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "weather_condition", length = 50)
-    private String weatherCondition;
+    private WeatherCondition weatherCondition;
 
     // ── Relación ────────────────────────────────────────────────
 
@@ -92,8 +94,8 @@ public class RunningSession {
     public void setElevationGainM(Integer elevationGainM) { this.elevationGainM = elevationGainM; }
     public String getRouteName() { return routeName; }
     public void setRouteName(String routeName) { this.routeName = routeName; }
-    public String getWeatherCondition() { return weatherCondition; }
-    public void setWeatherCondition(String weatherCondition) { this.weatherCondition = weatherCondition; }
+    public WeatherCondition getWeatherCondition() { return weatherCondition; }
+    public void setWeatherCondition(WeatherCondition weatherCondition) { this.weatherCondition = weatherCondition; }
     public WorkoutSession getWorkoutSession() { return workoutSession; }
     public void setWorkoutSession(WorkoutSession workoutSession) { this.workoutSession = workoutSession; }
 }
