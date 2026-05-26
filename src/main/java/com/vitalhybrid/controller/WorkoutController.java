@@ -1,8 +1,8 @@
 package com.vitalhybrid.controller;
 
+import com.vitalhybrid.domain.enums.WeatherCondition;
 import com.vitalhybrid.domain.enums.WorkoutType;
-import com.vitalhybrid.domain.model.Exercise;
-import com.vitalhybrid.domain.model.User;
+import com.vitalhybrid.domain.model.*;
 import com.vitalhybrid.service.ExerciseService;
 import com.vitalhybrid.service.UserService;
 import com.vitalhybrid.service.WorkoutService;
@@ -10,6 +10,7 @@ import com.vitalhybrid.service.impl.ExerciseServiceImpl;
 import com.vitalhybrid.service.impl.UserServiceImpl;
 import com.vitalhybrid.service.impl.WorkoutServiceImpl;
 import com.vitalhybrid.viewmodel.EntryViewModel;
+import com.vitalhybrid.viewmodel.RunningSessionViewModel;
 import com.vitalhybrid.viewmodel.SetViewModel;
 import com.vitalhybrid.viewmodel.WorkoutSessionViewModel;
 import javafx.application.Platform;
@@ -58,6 +59,16 @@ public class WorkoutController {
     @FXML private VBox entriesContainer;
     @FXML private Label lblFeedback;
     @FXML private Label lblEmptyHint;
+    @FXML private VBox runningSection;
+    @FXML private TextField tfDistance;
+    @FXML private TextField tfHours;
+    @FXML private TextField tfMinutes;
+    @FXML private TextField tfSeconds;
+    @FXML private Label lblPace;
+    @FXML private TextField tfHeartRate;
+    @FXML private TextField tfElevation;
+    @FXML private TextField tfRouteName;
+    @FXML private ComboBox<WeatherCondition> cbWeather;
 
     // ── Dependencias ────────────────────────────────────────────
     private final UserService userService = new UserServiceImpl();
@@ -66,6 +77,8 @@ public class WorkoutController {
 
     // ── ViewModel  ───────────────────────
     private final WorkoutSessionViewModel viewModel = new WorkoutSessionViewModel();
+
+    private final RunningSessionViewModel runningVm = new RunningSessionViewModel();
 
     // Listener reutilizable que dispara recálculo de volumen.
     private final ChangeListener<Object> volumeRecalcListener =
@@ -79,6 +92,115 @@ public class WorkoutController {
         loadAvailableExercises();
         bindEntriesContainer();
         updateUiForState();
+        initializeRunningPanel();
+    }
+
+    /**
+     * Configura el panel de running: combos, bindings con el ViewModel
+     * y validaciones blandas de entrada (solo dígitos en campos numéricos).
+     *
+     * Se llama una sola vez desde initialize(). Los bindings que se
+     * establecen aquí persisten durante toda la vida del controlador.
+     */
+    private void initializeRunningPanel() {
+        // ── ComboBox de condiciones meteorológicas ─────────────
+        cbWeather.getItems().add(null);
+        cbWeather.getItems().addAll(WeatherCondition.values());
+
+        // StringConverter para mostrar el label, no el nombre del enum.
+        cbWeather.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(WeatherCondition wc) {
+                return wc == null ? "Sin especificar" : wc.getLabel();
+            }
+            @Override
+            public WeatherCondition fromString(String s) { return null; }
+        });
+
+        // ── Filtros de entrada: solo dígitos en campos numéricos ──
+        applyDigitsOnlyFilter(tfHours);
+        applyDigitsOnlyFilter(tfMinutes);
+        applyDigitsOnlyFilter(tfSeconds);
+        applyDigitsOnlyFilter(tfHeartRate);
+        applyDigitsOnlyFilter(tfElevation);
+        applyDecimalFilter(tfDistance);
+
+        // ── Bindings bidireccionales con el ViewModel ──────────
+        var numberConv = new javafx.util.converter.NumberStringConverter();
+
+        javafx.beans.binding.Bindings.bindBidirectional(
+                tfDistance.textProperty(),
+                runningVm.distanceKmProperty(),
+                numberConv);
+        javafx.beans.binding.Bindings.bindBidirectional(
+                tfHours.textProperty(),
+                runningVm.hoursProperty(),
+                numberConv);
+        javafx.beans.binding.Bindings.bindBidirectional(
+                tfMinutes.textProperty(),
+                runningVm.minutesProperty(),
+                numberConv);
+        javafx.beans.binding.Bindings.bindBidirectional(
+                tfSeconds.textProperty(),
+                runningVm.secondsProperty(),
+                numberConv);
+
+        bindOptionalDouble(tfHeartRate, runningVm.avgHeartRateProperty());
+        bindOptionalInteger(tfElevation, runningVm.elevationGainMProperty());
+
+        // Ruta y condición meteorológica: binding directo.
+        tfRouteName.textProperty().bindBidirectional(runningVm.routeNameProperty());
+        cbWeather.valueProperty().bindBidirectional(runningVm.weatherConditionProperty());
+
+        // ── Label de ritmo: binding solo lectura ───────────────
+        lblPace.textProperty().bind(runningVm.paceLabelProperty());
+    }
+
+    /**
+     * Aplica un filtro al TextField para permitir solo dígitos.
+     */
+    private void applyDigitsOnlyFilter(TextField field) {
+        field.setTextFormatter(new javafx.scene.control.TextFormatter<>(change ->
+                change.getControlNewText().matches("\\d*") ? change : null));
+    }
+
+    /**
+     * Filtro para campos decimales: permite dígitos y un único punto.
+     */
+    private void applyDecimalFilter(TextField field) {
+        field.setTextFormatter(new javafx.scene.control.TextFormatter<>(change ->
+                change.getControlNewText().matches("\\d*\\.?\\d*") ? change : null));
+    }
+
+    private void bindOptionalDouble(TextField field,
+                                    javafx.beans.property.ObjectProperty<Double> prop) {
+        field.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal == null || newVal.isBlank()) {
+                prop.set(null);
+            } else {
+                try {
+                    prop.set(Double.parseDouble(newVal));
+                } catch (NumberFormatException ignored) {
+                    // Texto no parseable: mantenemos el valor anterior
+                }
+            }
+        });
+        // Inicialización inversa si la property ya tiene valor
+        if (prop.get() != null) field.setText(prop.get().toString());
+    }
+
+    private void bindOptionalInteger(TextField field,
+                                     javafx.beans.property.ObjectProperty<Integer> prop) {
+        field.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal == null || newVal.isBlank()) {
+                prop.set(null);
+            } else {
+                try {
+                    prop.set(Integer.parseInt(newVal));
+                } catch (NumberFormatException ignored) {}
+            }
+        });
+        if (prop.get() != null) field.setText(prop.get().toString());
     }
 
     // ════════════════════════════════════════════════════════════
@@ -343,43 +465,92 @@ public class WorkoutController {
         viewModel.addExercise(selected);
         cbAddExercise.setValue(null);
     }
-
+    /**
+     * Finaliza la sesión activa, persistiéndola en base de datos.
+     *
+     * El flujo varía según el tipo de sesión:
+     *   STRENGTH: persiste cada ejercicio con sus series
+     *   RUNNING:  persiste los datos de cardio
+     *   MIXED:    primero ejercicios, después cardio
+     *
+     * Toda la persistencia ocurre dentro de un único Task para que
+     * el usuario perciba "finalizar sesión" como una sola operación.
+     */
     @FXML
     private void handleFinish() {
-        if (viewModel.isEmpty()) {
+        // ── Validaciones previas ────────────────────────────────
+        if (viewModel.startedAtProperty().get() == null) {
+            showError("No hay sesión activa para finalizar.");
+            return;
+        }
+
+        WorkoutType type = viewModel.getSessionType();
+        boolean needsExercises = type == WorkoutType.STRENGTH
+                || type == WorkoutType.MIXED;
+        boolean needsRunning = type == WorkoutType.RUNNING;
+
+        if (needsExercises && viewModel.isEmpty()) {
             showError("Añade al menos un ejercicio antes de finalizar.");
             return;
         }
 
-        clearFeedback();
+        if (needsRunning && !runningVm.hasValidData()) {
+            showError("Introduce al menos distancia y duración para finalizar.");
+            return;
+        }
 
-        Task<Void> task = new Task<>() {
+        // En MIXED el running es opcional, pero si el usuario empezó a
+        // rellenar datos parciales (distancia sin duración o viceversa)
+        // conviene avisar para que no pierda esa información.
+        if (type == WorkoutType.MIXED
+                && (runningVm.distanceKmProperty().get() > 0
+                || runningVm.getDurationSeconds() > 0)
+                && !runningVm.hasValidData()) {
+            showError("Los datos de cardio están incompletos: revisa distancia y duración.");
+            return;
+        }
+
+        // ── Construcción del Task de persistencia ───────────────
+        Task<Long> task = new Task<>() {
             @Override
-            protected Void call() {
-                Optional<User> userOpt = userService.getCurrentUser();
-                if (userOpt.isEmpty()) {
-                    throw new IllegalStateException(
-                            "Crea tu perfil antes de registrar una sesión.");
-                }
-                Long userId = userOpt.get().getId();
-
-                // 1. Crear la sesión en BD
-                var session = workoutService.startSession(userId, viewModel.getSessionType());
-
-                // 2. Añadir cada ejercicio (con sus series en cascada)
-                for (EntryViewModel ev : viewModel.getEntries()) {
-                    workoutService.addStrengthExercise(session.getId(), ev.toEntity());
+            protected Long call() throws Exception {
+                // Paso 1: crear la sesión en BD si no existe todavía.
+                Long sessionId = viewModel.sessionIdProperty().get();
+                if (sessionId == null) {
+                    User user = userService.getCurrentUser().orElseThrow(
+                            () -> new IllegalStateException("No hay perfil de usuario."));
+                    WorkoutSession created = workoutService.startSession(
+                            user.getId(), type);
+                    sessionId = created.getId();
                 }
 
-                // 3. Marcar como completada (calcula duración automáticamente)
-                workoutService.completeSession(session.getId());
-                return null;
+                // Paso 2: añadir los ejercicios y series (si procede).
+                if (needsExercises || type == WorkoutType.MIXED) {
+                    for (EntryViewModel entryVm : viewModel.getEntries()) {
+                        StrengthEntry entry = entryVm.toEntity();
+                        workoutService.addStrengthExercise(sessionId, entry);
+                    }
+                }
+
+                // Paso 3: añadir los datos de cardio (si procede).
+                // En MIXED solo si hasValidData(); en RUNNING ya está validado.
+                if (type == WorkoutType.RUNNING
+                        || (type == WorkoutType.MIXED && runningVm.hasValidData())) {
+                    RunningSession running = runningVm.toEntity();
+                    workoutService.addRunningData(sessionId, running);
+                }
+
+                // Paso 4: marcar la sesión como completada.
+                workoutService.completeSession(sessionId);
+
+                return sessionId;
             }
         };
 
         task.setOnSucceeded(ev -> {
-            log.info("Sesión finalizada y persistida");
+            log.info("Sesión {} finalizada y persistida", task.getValue());
             resetView();
+
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Sesión guardada");
             alert.setHeaderText(null);
@@ -388,10 +559,9 @@ public class WorkoutController {
         });
 
         task.setOnFailed(ev -> {
-            Throwable error = task.getException();
-            String msg = error.getMessage() != null ? error.getMessage() : "Error guardando la sesión.";
-            showError(msg);
-            log.error("Error finalizando sesión", error);
+            Throwable ex = task.getException();
+            log.error("Error finalizando sesión", ex);
+            showError("Error al guardar la sesión: " + ex.getMessage());
         });
 
         Thread t = new Thread(task, "finish-session");
@@ -400,22 +570,40 @@ public class WorkoutController {
     }
 
     /**
-     * Muestra/oculta los paneles según el estado actual.
+     * Actualiza la visibilidad de todas las secciones de la pantalla
+     * en función del estado actual: hay sesión activa o no, y qué
+     * tipo es.
      */
     private void updateUiForState() {
-        boolean active = viewModel.getStartedAt() != null;
+        boolean active = viewModel.startedAtProperty().get() != null;
+        WorkoutType type = active ? viewModel.getSessionType() : null;
 
+        // Panel de inicio: visible solo cuando NO hay sesión activa
         startPanel.setVisible(!active);
         startPanel.setManaged(!active);
 
+        // Cabecera de sesión activa
         sessionHeader.setVisible(active);
         sessionHeader.setManaged(active);
 
-        exercisesSection.setVisible(active);
-        exercisesSection.setManaged(active);
+        // Sección de ejercicios: en STRENGTH y MIXED
+        boolean showExercises = type == WorkoutType.STRENGTH
+                || type == WorkoutType.MIXED;
+        exercisesSection.setVisible(showExercises);
+        exercisesSection.setManaged(showExercises);
 
-        lblEmptyHint.setVisible(active && viewModel.isEmpty());
-        lblEmptyHint.setManaged(active && viewModel.isEmpty());
+        // Sección de running: en RUNNING y MIXED
+        boolean showRunning = type == WorkoutType.RUNNING
+                || type == WorkoutType.MIXED;
+        runningSection.setVisible(showRunning);
+        runningSection.setManaged(showRunning);
+
+        // Bloque "volumen" en la cabecera: solo si hay fuerza
+        // (no tiene sentido mostrar volumen 0 kg en una sesión de running puro)
+        if (lblTotalVolume != null && lblTotalVolume.getParent() != null) {
+            lblTotalVolume.getParent().setVisible(showExercises);
+            lblTotalVolume.getParent().setManaged(showExercises);
+        }
     }
 
     /** Vuelve al estado "sin sesión" tras guardar correctamente. */
@@ -423,6 +611,7 @@ public class WorkoutController {
         viewModel.startedAtProperty().set(null);
         viewModel.getEntries().clear();
         viewModel.recalculateVolume();
+        runningVm.reset();
         updateUiForState();
     }
 
@@ -452,19 +641,19 @@ public class WorkoutController {
         control.setPrefWidth(width);
         HBox.setMargin(control, new Insets(0, 0, 0, 0));
     }
-
+    /*
     private void showSuccess(String message) {
         lblFeedback.setText(message);
         lblFeedback.getStyleClass().removeAll("error", "success");
         lblFeedback.getStyleClass().add("success");
-    }
+    }*/
 
     private void showError(String message) {
-        Platform.runLater(() -> {
-            lblFeedback.setText(message);
-            lblFeedback.getStyleClass().removeAll("error", "success");
-            lblFeedback.getStyleClass().add("error");
-        });
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private void clearFeedback() {
