@@ -33,6 +33,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -126,7 +127,7 @@ public class WorkoutController {
         applyDecimalFilter(tfDistance);
 
         // ── Bindings bidireccionales con el ViewModel ──────────
-        var numberConv = new javafx.util.converter.NumberStringConverter();
+        var numberConv = new javafx.util.converter.NumberStringConverter(Locale.US);
 
         javafx.beans.binding.Bindings.bindBidirectional(
                 tfDistance.textProperty(),
