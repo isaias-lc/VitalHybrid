@@ -36,3 +36,5 @@ Thumbs.db
 # Maven wrapper
 # ═══════════════════════════════════════
 !.mvn/wrapper/maven-wrapper.jar
+
+dependency-reduced-pom.xml

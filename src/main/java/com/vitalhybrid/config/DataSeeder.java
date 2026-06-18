@@ -15,9 +15,9 @@ import java.util.List;
  *
  * Se ejecuta una sola vez al arrancar la aplicación. Comprueba si
  * el catálogo ya tiene datos; si está vacío, inserta el conjunto
- * base de ejercicios fundamentales.
+ * base de ejercicios básicos.
  * Estos ejercicios se marcan con isCustom = false para distinguirlos
- * de los que el usuario cree manualmente.
+ * de los que el usuario creara opcionalmente.
  */
 public class DataSeeder {
 
